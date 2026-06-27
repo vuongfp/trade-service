@@ -1,0 +1,69 @@
+#server:
+#  port: 8080          # API chay o http://localhost:8080
+#
+#spring:
+#  application:
+#    name: trade-service
+#
+## Log goi y de quan sat (Day 1 du dung)
+#logging:
+#  level:
+#    com.fpt.tradeservice: INFO
+server:
+  port: 8080
+
+spring:
+  application:
+    name: trade-service
+
+  # --- CAU HINH DATABASE ---
+  datasource:
+    # H2 luu vao FILE, tat app khong mat du lieu.
+    # Doi sang SQL Server chi can doi URL nay, KHONG doi code Java.
+    url: jdbc:h2:file:./data/tradedb
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+
+  # --- CAU HINH JPA ---
+  jpa:
+    hibernate:
+      # "update" = tu tao/cap nhat bang theo entity. Tien cho dev.
+      # Production dung "validate" hoac Flyway/Liquibase.
+      ddl-auto: update
+    # In SQL ra console de thay JPA dang chay lenh gi
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+  # --- H2 CONSOLE (giao dien web xem DB) ---
+  h2:
+    console:
+      enabled: true
+      # Truy cap tai: http://localhost:8080/h2-console
+      # JDBC URL: jdbc:h2:file:./data/tradedb
+      # User: sa, Password: (de trong)
+
+    # --- CAU HINH KAFKA ---
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+    consumer:
+      group-id: trade-service-group
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: com.fpt.tradeservice.*
+
+logging:
+  level:
+    com.fpt.tradeservice: INFO
+
+# --- CAU HINH JWT ---
+jwt:
+  secret: THIS-IS-A-SECRET-KEY-FOR-DEV-REPLACE-IN-PRODUCTION-MIN-32-CHARS
+  expiration-ms: 3600000   # 1 gio
